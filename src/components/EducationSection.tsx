@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { renderSafeRichText } from "@/lib/richText";
 
 const defaultEducation = [
   {
@@ -83,7 +84,7 @@ const EducationSection = () => {
               {item.description && (
                 <div
                   className="ed-timeline__desc"
-                  dangerouslySetInnerHTML={{ __html: item.description }}
+                  dangerouslySetInnerHTML={{ __html: renderSafeRichText(item.description) }}
                 />
               )}
             </div>

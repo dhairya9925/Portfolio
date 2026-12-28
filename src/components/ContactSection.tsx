@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { submitContactForm } from "@/lib/strapi";
 
 /* ── SVG Icons ── */
 const GitHubIcon = () => (
@@ -16,14 +17,13 @@ const TwitterIcon = () => (
     </svg>
 );
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-
-
 const ContactSection = () => {
     const { me } = usePortfolio();
     const sectionRef = useRef<HTMLDivElement>(null);
     const [formData, setFormData] = useState({ name: "", email: "", message: "" });
     const [submitted, setSubmitted] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const email = me?.email || "hello@example.com";
     const name = me?.full_name || "Dhairya";
@@ -42,21 +42,22 @@ const ContactSection = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (submitting) return;
+        setSubmitting(true);
+        setErrorMessage(null);
         try {
-            const res = await fetch(`${API_BASE_URL}/api/contact`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData),
-            });
-            if (res.ok) {
-                setSubmitted(true);
-                setFormData({ name: "", email: "", message: "" });
-                setTimeout(() => setSubmitted(false), 4000);
-            } else {
-                alert("Something went wrong. Please try again.");
-            }
-        } catch {
-            alert("Could not send message. Please try again later.");
+            await submitContactForm(formData);
+            setSubmitted(true);
+            setFormData({ name: "", email: "", message: "" });
+            setTimeout(() => setSubmitted(false), 4000);
+        } catch (err) {
+            setErrorMessage(
+                err instanceof Error
+                    ? err.message
+                    : "Could not send message. Please try again later."
+            );
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -135,8 +136,13 @@ const ContactSection = () => {
                                 required
                             />
                         </div>
-                        <button type="submit" className="ed-contact__submit">
-                            {submitted ? "Message Sent ✓" : "Send Message"}
+                        {errorMessage && (
+                            <p role="alert" className="text-sm text-red-400">
+                                {errorMessage}
+                            </p>
+                        )}
+                        <button type="submit" className="ed-contact__submit" disabled={submitting}>
+                            {submitting ? "Sending..." : submitted ? "Message Sent ✓" : "Send Message"}
                         </button>
                     </form>
 

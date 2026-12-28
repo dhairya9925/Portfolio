@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,10 +9,23 @@ import NotFound from "./pages/NotFound";
 import { EditorialLoader } from "./components/EditorialLoader";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { usePortfolioData } from "./hooks/usePortfolioData";
+import { trackVisit } from "./lib/strapi";
+
+const VISIT_SESSION_KEY = "portfolio_visit_tracked";
 
 // Inner component allows useQuery hook inside QueryClientProvider
 function AppContent() {
   const { data, isLoading, isError } = usePortfolioData();
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(VISIT_SESSION_KEY)) return;
+      sessionStorage.setItem(VISIT_SESSION_KEY, "1");
+    } catch {
+      // Ignore storage errors (e.g., strict privacy mode)
+    }
+    void trackVisit();
+  }, []);
 
   if (isLoading) {
     return <EditorialLoader />;
@@ -21,7 +35,7 @@ function AppContent() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen w-full bg-[#080807]">
         <p className="text-[#9a8a5e] font-semibold mb-2">Error loading portfolio data.</p>
-        <p className="text-sm text-[#3a3830]">Please check your backend connection and environment variables.</p>
+        <p className="text-sm text-[#3a3830]">Please check your Strapi CMS connection and environment variables.</p>
       </div>
     );
   }

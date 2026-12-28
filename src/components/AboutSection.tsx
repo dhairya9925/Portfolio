@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { renderSafeRichText } from "@/lib/richText";
 
 const AboutSection = () => {
   const { me } = usePortfolio();
@@ -61,7 +62,7 @@ const AboutSection = () => {
 
           <div className="ed-about__body ed-reveal">
             {me?.bio ? (
-              <div dangerouslySetInnerHTML={{ __html: me.bio }} />
+              <div dangerouslySetInnerHTML={{ __html: renderSafeRichText(me.bio) }} />
             ) : (
               <>
                 <p>
