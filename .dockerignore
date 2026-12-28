@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+dist
+dist-ssr
+cms
+coverage
+*.log
+*.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+deploy.sh
+

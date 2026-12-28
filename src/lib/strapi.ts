@@ -20,7 +20,11 @@ export interface PortfolioData {
 export function getStrapiBaseUrl(): string {
   const configured =
     typeof import.meta !== "undefined" ? import.meta.env?.VITE_STRAPI_URL : undefined;
-  return (configured || "http://localhost:1337").replace(/\/+$/, "");
+  // Explicit empty string means same-origin proxy (e.g. nginx in Docker)
+  if (configured !== undefined) {
+    return configured.replace(/\/+$/, "");
+  }
+  return "http://localhost:1337";
 }
 
 export function resolveStrapiMediaUrl(

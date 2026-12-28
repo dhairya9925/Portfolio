@@ -1,0 +1,37 @@
+name: portfolio
+
+services:
+  cms:
+    build:
+      context: ./cms
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-.env.production}
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 1337
+      DATABASE_FILENAME: /app/.tmp/data.db
+    ports:
+      # Optional direct CMS access (bound to localhost by default for safety)
+      - "${CMS_BIND_ADDRESS:-127.0.0.1}:${CMS_PORT:-1337}:1337"
+    volumes:
+      # Persist SQLite database and uploaded media outside the container
+      - ./cms/.tmp:/app/.tmp
+      - ./cms/public/uploads:/app/public/uploads
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Leave empty to use the built-in nginx reverse proxy on the same origin
+        VITE_STRAPI_URL: ${VITE_STRAPI_URL:-}
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      cms:
+        condition: service_healthy
+
