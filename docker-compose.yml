@@ -1,37 +1,39 @@
-name: portfolio
-
 services:
-  cms:
-    build:
-      context: ./cms
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - ${ENV_FILE:-.env.production}
-    environment:
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      PORT: 1337
-      DATABASE_FILENAME: /app/.tmp/data.db
-    ports:
-      # Optional direct CMS access (bound to localhost by default for safety)
-      - "${CMS_BIND_ADDRESS:-127.0.0.1}:${CMS_PORT:-1337}:1337"
-    volumes:
-      # Persist SQLite database and uploaded media outside the container
-      - ./cms/.tmp:/app/.tmp
-      - ./cms/public/uploads:/app/public/uploads
-
-  frontend:
+  # ─── Portfolio Frontend + Strapi v5 CMS (Single Container) ───
+  app:
     build:
       context: .
       dockerfile: Dockerfile
       args:
-        # Leave empty to use the built-in nginx reverse proxy on the same origin
+        PORT: ${PORT:-8080}
         VITE_STRAPI_URL: ${VITE_STRAPI_URL:-}
+    container_name: portfolio-container
     restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-.env.production}
+    environment:
+      - NODE_ENV=production
+      - PORT=${PORT:-8080}
+      - HOST=127.0.0.1
+      - DATABASE_FILENAME=/app/cms/.tmp/data.db
     ports:
-      - "${FRONTEND_PORT:-8080}:80"
-    depends_on:
-      cms:
-        condition: service_healthy
+      - "${PORT:-8080}:${PORT:-8080}"
+    volumes:
+      - ./cms/.tmp:/app/cms/.tmp
+      - ./cms/public/uploads:/app/cms/public/uploads
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "const p = process.env.PORT || 8080; Promise.all([fetch(\"http://127.0.0.1:\" + p + \"/healthz\"), fetch(\"http://127.0.0.1:\" + p + \"/_health\")]).then(([a, b]) => process.exit(a.ok && (b.ok || b.status === 204) ? 0 : 1)).catch(() => process.exit(1))"',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    networks:
+      - portfolio-network
 
+networks:
+  portfolio-network:
+    driver: bridge

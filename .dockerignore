@@ -6,7 +6,6 @@
 node_modules
 dist
 dist-ssr
-cms
 coverage
 *.log
 *.md
@@ -14,4 +13,22 @@ Dockerfile
 .dockerignore
 docker-compose.yml
 deploy.sh
+scripts/dev-all.mjs
 
+# Strapi runtime / build artifacts (never bake into image)
+cms/node_modules
+cms/.tmp
+cms/.cache
+cms/.strapi
+cms/build
+cms/dist
+cms/.env
+cms/.env.*
+!cms/.env.example
+cms/public/uploads/*
+!cms/public/uploads/.gitkeep
+cms/*.sqlite
+cms/*.sqlite3
+cms/*.db
+cms/Dockerfile
+cms/.dockerignore
