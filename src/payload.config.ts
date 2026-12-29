@@ -13,6 +13,7 @@ import { Educations } from "./collections/Educations";
 import { Contacts } from "./collections/Contacts";
 import { Visits } from "./collections/Visits";
 import { PersonalDetail } from "./globals/PersonalDetail";
+import { migrations } from "./migrations";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -35,6 +36,7 @@ export default buildConfig({
     client: {
       url: process.env.DATABASE_URI || "file:./data/portfolio.db",
     },
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [],
