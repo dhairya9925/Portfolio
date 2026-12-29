@@ -4,12 +4,11 @@ set -eu
 
 APP_NAME="portfolio-editorial"
 CONTAINER_NAME="portfolio-container"
-PORT=8080
+PORT=3000
 TEMP_NAME="${CONTAINER_NAME}-candidate"
 HEALTH_RETRIES=30
 HEALTH_DELAY=3
-FRONTEND_HEALTH_PATH="/healthz"
-CMS_HEALTH_PATH="/_health"
+HEALTH_PATH="/api/health"
 
 # Always run from the project directory where this script lives
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
@@ -20,7 +19,7 @@ echo "🚀 Starting zero-downtime deployment for Portfolio..."
 # Step 1: Pull latest code
 if [ "${SKIP_GIT_PULL:-false}" != "true" ]; then
   echo "📥 Pulling latest code..."
-  git pull origin main 2>/dev/null || git pull 2>/dev/null || true
+  git pull origin next-payload 2>/dev/null || git pull 2>/dev/null || true
 else
   echo "⏭️ SKIP_GIT_PULL=true — skipping git pull."
 fi
@@ -66,24 +65,17 @@ while IFS= read -r line || [ -n "$line" ]; do
   export "${key}=${val}"
 done < "$ENV_FILE"
 
-# Validate required Strapi secrets exist and are not placeholders (never prints values)
-MISSING_KEYS=""
-for req_key in APP_KEYS API_TOKEN_SALT ADMIN_JWT_SECRET TRANSFER_TOKEN_SALT JWT_SECRET ENCRYPTION_KEY; do
-  req_val="$(printenv "$req_key" 2>/dev/null || true)"
-  case "$req_val" in
-    ''|*toBeModified*|*tobemodified*|*REPLACE_ME*)
-      MISSING_KEYS="${MISSING_KEYS} ${req_key}"
-      ;;
-  esac
-done
+# Validate required Payload secret exists and is not a placeholder (never prints value)
+PAYLOAD_VAL="$(printenv PAYLOAD_SECRET 2>/dev/null || true)"
+case "$PAYLOAD_VAL" in
+  ''|*REPLACE_ME*|*tobemodified*|*toBeModified*)
+    echo "❌ Error: Missing or placeholder PAYLOAD_SECRET in ${ENV_FILE}."
+    echo "Generate a secure random secret first (e.g. openssl rand -base64 32)."
+    exit 1
+    ;;
+esac
 
-if [ -n "$MISSING_KEYS" ]; then
-  echo "❌ Error: Missing or placeholder credentials in ${ENV_FILE}:${MISSING_KEYS}"
-  echo "Generate secure random values first (e.g. openssl rand -base64 32)."
-  exit 1
-fi
-
-PORT="${PORT:-8080}"
+PORT="${PORT:-3000}"
 case "$PORT" in
   ''|*[!0-9]*)
     echo "❌ Error: Invalid PORT value '$PORT' in $ENV_FILE"
@@ -97,8 +89,8 @@ else
 fi
 echo "🔌 Using port: ${PORT} (candidate health-check port: ${TEMP_PORT})"
 
-# Ensure persistent Strapi directories exist
-mkdir -p "$SCRIPT_DIR/cms/.tmp" "$SCRIPT_DIR/cms/public/uploads"
+# Ensure persistent SQLite and media directories exist
+mkdir -p "$SCRIPT_DIR/data" "$SCRIPT_DIR/media"
 
 # Step 3: Build candidate Docker image (live container stays running, no downtime yet)
 echo "🏗️ Building candidate Docker image (live container still running)..."
@@ -106,7 +98,6 @@ docker build \
   --network=host \
   --add-host=host.docker.internal:host-gateway \
   --build-arg PORT="${PORT}" \
-  --build-arg VITE_STRAPI_URL="${VITE_STRAPI_URL:-}" \
   -t "${APP_NAME}:candidate" .
 
 # Step 4: Run candidate container on temporary port with an isolated SQLite copy
@@ -118,8 +109,8 @@ cleanup_candidate() {
 }
 trap cleanup_candidate EXIT INT TERM
 
-if [ -f "$SCRIPT_DIR/cms/.tmp/data.db" ]; then
-  cp "$SCRIPT_DIR/cms/.tmp/data.db" "$CANDIDATE_DB_DIR/data.db"
+if [ -f "$SCRIPT_DIR/data/portfolio.db" ]; then
+  cp "$SCRIPT_DIR/data/portfolio.db" "$CANDIDATE_DB_DIR/portfolio.db"
 fi
 
 docker rm -f "$TEMP_NAME" 2>/dev/null || true
@@ -129,17 +120,17 @@ docker run -d \
   --add-host=host.docker.internal:host-gateway \
   --env-file "$ENV_FILE" \
   -e "PORT=${PORT}" \
-  -v "${CANDIDATE_DB_DIR}:/app/cms/.tmp" \
-  -v "${SCRIPT_DIR}/cms/public/uploads:/app/cms/public/uploads:ro" \
+  -e "DATABASE_URI=file:/app/data/portfolio.db" \
+  -v "${CANDIDATE_DB_DIR}:/app/data" \
+  -v "${SCRIPT_DIR}/media:/app/media:ro" \
   "${APP_NAME}:candidate"
 
-# Step 5: Health check polling loop (both frontend nginx + Strapi CMS)
-echo "🏥 Waiting for candidate container health check (${FRONTEND_HEALTH_PATH} & ${CMS_HEALTH_PATH})..."
+# Step 5: Health check polling loop
+echo "🏥 Waiting for candidate container health check (${HEALTH_PATH})..."
 HEALTHY=false
 i=1
 while [ "$i" -le "$HEALTH_RETRIES" ]; do
-  if curl -fs "http://127.0.0.1:${TEMP_PORT}${FRONTEND_HEALTH_PATH}" > /dev/null && \
-     curl -fs "http://127.0.0.1:${TEMP_PORT}${CMS_HEALTH_PATH}" > /dev/null; then
+  if curl -fs "http://127.0.0.1:${TEMP_PORT}${HEALTH_PATH}" > /dev/null; then
     HEALTHY=true
     echo "✅ Candidate container healthy after ${i} check(s)."
     break
@@ -173,8 +164,9 @@ docker run -d \
   --add-host=host.docker.internal:host-gateway \
   --env-file "$ENV_FILE" \
   -e "PORT=${PORT}" \
-  -v "${SCRIPT_DIR}/cms/.tmp:/app/cms/.tmp" \
-  -v "${SCRIPT_DIR}/cms/public/uploads:/app/cms/public/uploads" \
+  -e "DATABASE_URI=file:/app/data/portfolio.db" \
+  -v "${SCRIPT_DIR}/data:/app/data" \
+  -v "${SCRIPT_DIR}/media:/app/media" \
   --restart unless-stopped \
   "${APP_NAME}:latest"
 
@@ -182,5 +174,5 @@ docker run -d \
 docker image prune -f >/dev/null 2>&1 || true
 
 echo "✅ Zero-downtime deployment completed successfully!"
-echo "🌐 Frontend:     http://localhost:${PORT}"
-echo "🛠️  Strapi Admin: http://localhost:${PORT}/admin"
+echo "🌐 Portfolio:     http://localhost:${PORT}"
+echo "🛠️  Payload Admin: http://localhost:${PORT}/admin"

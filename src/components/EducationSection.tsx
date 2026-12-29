@@ -1,44 +1,42 @@
-import { useEffect, useRef } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
-import { renderSafeRichText } from "@/lib/richText";
+"use client";
 
-const defaultEducation = [
+import { useEffect, useRef } from "react";
+
+export interface EducationItemView {
+  id: number | string;
+  degree: string;
+  institution: string;
+  year: string;
+  descriptionHtml: string;
+  current: boolean;
+}
+
+const defaultEducation: EducationItemView[] = [
   {
+    id: "default-1",
     degree: "Master of Computer Science",
     institution: "Stanford University",
     year: "2020 — 2022",
-    description: "Specialized in Machine Learning and Distributed Systems.",
+    descriptionHtml: "Specialized in Machine Learning and Distributed Systems.",
     current: false,
   },
   {
+    id: "default-2",
     degree: "Bachelor of Computer Science",
     institution: "MIT",
     year: "2016 — 2020",
-    description: "Graduated with honors. Focus on algorithms and software engineering.",
-    current: false,
-  },
-  {
-    degree: "Full-Stack Web Development",
-    institution: "Online Certification",
-    year: "2019",
-    description: "Comprehensive training in modern web technologies and best practices.",
+    descriptionHtml: "Graduated with honors. Focus on algorithms and software engineering.",
     current: false,
   },
 ];
 
-const EducationSection = () => {
-  const { education: contextEducation } = usePortfolio();
+export default function EducationSection({
+  education: items,
+}: {
+  education: EducationItemView[];
+}) {
   const sectionRef = useRef<HTMLDivElement>(null);
-
-  const education = contextEducation.length > 0
-    ? contextEducation.map((e, i) => ({
-      degree: e.degree,
-      institution: e.institution,
-      year: `${e.start_year || ""} — ${e.end_year || "Present"}`,
-      description: e.description || "",
-      current: i === 0, // First item is "current"
-    }))
-    : defaultEducation;
+  const education = items.length > 0 ? items : defaultEducation;
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -47,9 +45,9 @@ const EducationSection = () => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            const reveals = el.querySelectorAll('.ed-reveal');
+            const reveals = el.querySelectorAll(".ed-reveal");
             reveals.forEach((r, i) => {
-              setTimeout(() => r.classList.add('is-visible'), i * 150);
+              setTimeout(() => r.classList.add("is-visible"), i * 150);
             });
           }
         });
@@ -63,7 +61,6 @@ const EducationSection = () => {
   return (
     <section id="education" className="ed-timeline" ref={sectionRef}>
       <div className="ed-timeline__inner">
-        {/* Sticky Sidebar */}
         <aside className="ed-timeline__sidebar ed-reveal">
           <p className="ed-timeline__eyebrow">Education</p>
           <h2 className="ed-timeline__heading">
@@ -71,20 +68,21 @@ const EducationSection = () => {
           </h2>
         </aside>
 
-        {/* Timeline */}
         <div className="ed-timeline__list">
-          {education.map((item, i) => (
+          {education.map((item) => (
             <div
-              key={i}
-              className={`ed-timeline__item ed-reveal ${item.current ? "ed-timeline__item--current" : ""}`}
+              key={item.id}
+              className={`ed-timeline__item ed-reveal ${
+                item.current ? "ed-timeline__item--current" : ""
+              }`}
             >
               <p className="ed-timeline__date">{item.year}</p>
               <h3 className="ed-timeline__title">{item.institution}</h3>
               <p className="ed-timeline__role">{item.degree}</p>
-              {item.description && (
+              {item.descriptionHtml && (
                 <div
                   className="ed-timeline__desc"
-                  dangerouslySetInnerHTML={{ __html: renderSafeRichText(item.description) }}
+                  dangerouslySetInnerHTML={{ __html: item.descriptionHtml }}
                 />
               )}
             </div>
@@ -93,6 +91,4 @@ const EducationSection = () => {
       </div>
     </section>
   );
-};
-
-export default EducationSection;
+}

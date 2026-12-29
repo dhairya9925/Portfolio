@@ -1,36 +1,35 @@
 services:
-  # ─── Portfolio Frontend + Strapi v5 CMS (Single Container) ───
+  # ─── Next.js 16 + Payload CMS 3.x (Single Process) ───
   app:
     build:
       context: .
       dockerfile: Dockerfile
       args:
-        PORT: ${PORT:-8080}
-        VITE_STRAPI_URL: ${VITE_STRAPI_URL:-}
+        PORT: ${PORT:-3000}
     container_name: portfolio-container
     restart: unless-stopped
     env_file:
       - ${ENV_FILE:-.env.production}
     environment:
       - NODE_ENV=production
-      - PORT=${PORT:-8080}
-      - HOST=127.0.0.1
-      - DATABASE_FILENAME=/app/cms/.tmp/data.db
+      - PORT=${PORT:-3000}
+      - HOSTNAME=0.0.0.0
+      - DATABASE_URI=file:/app/data/portfolio.db
     ports:
-      - "${PORT:-8080}:${PORT:-8080}"
+      - "${PORT:-3000}:${PORT:-3000}"
     volumes:
-      - ./cms/.tmp:/app/cms/.tmp
-      - ./cms/public/uploads:/app/cms/public/uploads
+      - ./data:/app/data
+      - ./media:/app/media
     healthcheck:
       test:
         [
           'CMD-SHELL',
-          'node -e "const p = process.env.PORT || 8080; Promise.all([fetch(\"http://127.0.0.1:\" + p + \"/healthz\"), fetch(\"http://127.0.0.1:\" + p + \"/_health\")]).then(([a, b]) => process.exit(a.ok && (b.ok || b.status === 204) ? 0 : 1)).catch(() => process.exit(1))"',
+          'node -e "fetch(\"http://127.0.0.1:\" + (process.env.PORT || 3000) + \"/api/health\").then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"',
         ]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 45s
+      start_period: 30s
     networks:
       - portfolio-network
 

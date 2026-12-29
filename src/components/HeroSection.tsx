@@ -1,16 +1,16 @@
-import { useEffect, useRef } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+"use client";
 
-const HeroSection = () => {
-  const { me } = usePortfolio();
+import { useEffect, useRef } from "react";
+import type { MeData } from "@/lib/portfolio";
+
+export default function HeroSection({ me }: { me: MeData | null }) {
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Staggered fade-in for hero children
-    const els = sectionRef.current?.querySelectorAll('.ed-reveal');
+    const els = sectionRef.current?.querySelectorAll(".ed-reveal");
     if (!els) return;
     els.forEach((el, i) => {
-      setTimeout(() => el.classList.add('is-visible'), 300 + i * 150);
+      setTimeout(() => el.classList.add("is-visible"), 300 + i * 150);
     });
   }, []);
 
@@ -28,13 +28,17 @@ const HeroSection = () => {
           <h1 className="ed-hero__title ed-reveal">
             {me?.tagline && !me.tagline.includes("Turning ideas") ? (
               <>
-                {me.tagline.split(',').map((part, i, arr) => {
-                  const words = part.trim().split(' ');
+                {me.tagline.split(",").map((part, i, arr) => {
+                  const words = part.trim().split(" ");
                   const lastWord = words.pop();
                   return (
                     <span key={i}>
                       {i === arr.length - 1 ? (
-                        <>{words.join(' ')}{words.length > 0 ? ' ' : ''}<em>{lastWord}</em></>
+                        <>
+                          {words.join(" ")}
+                          {words.length > 0 ? " " : ""}
+                          <em>{lastWord}</em>
+                        </>
                       ) : (
                         <>{part.trim()}</>
                       )}
@@ -45,7 +49,8 @@ const HeroSection = () => {
               </>
             ) : (
               <>
-                Crafting systems<br />
+                Crafting systems
+                <br />
                 across software and <em>data.</em>
               </>
             )}
@@ -60,13 +65,17 @@ const HeroSection = () => {
           <div className="ed-hero__ctas ed-reveal">
             <button
               className="ed-btn--primary"
-              onClick={() => document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() =>
+                document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" })
+              }
             >
               View Projects
             </button>
             <button
               className="ed-btn--ghost"
-              onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() =>
+                document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })
+              }
             >
               Contact Me
             </button>
@@ -75,7 +84,7 @@ const HeroSection = () => {
 
         <div className="ed-hero__visual ed-reveal">
           <img
-            src={me?.profile_image || "/Editorial\ Styled\ image\ nobg.png"}
+            src={me?.profile_image || "/Editorial Styled image nobg.png"}
             alt={me?.full_name || "Profile"}
             className="ed-hero__avatar"
           />
@@ -83,6 +92,4 @@ const HeroSection = () => {
       </div>
     </section>
   );
-};
-
-export default HeroSection;
+}

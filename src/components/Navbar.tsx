@@ -1,5 +1,6 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
 
 const navItems = [
   { label: "Home", href: "#home" },
@@ -10,8 +11,7 @@ const navItems = [
   { label: "Contact", href: "#contact" },
 ];
 
-const Navbar = () => {
-  const { me } = usePortfolio();
+export default function Navbar({ fullName }: { fullName?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,7 +41,7 @@ const Navbar = () => {
     <nav className={`ed-nav ${scrolled ? "scrolled" : ""}`}>
       <div className="ed-nav__inner">
         <button className="ed-nav__logo" onClick={() => handleClick("#home")}>
-          {me?.full_name || "Portfolio"}
+          {fullName || "Portfolio"}
         </button>
 
         {/* Desktop Links */}
@@ -64,7 +64,9 @@ const Navbar = () => {
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Menu"
         >
-          <span /><span /><span />
+          <span />
+          <span />
+          <span />
         </button>
       </div>
 
@@ -82,6 +84,4 @@ const Navbar = () => {
       </div>
     </nav>
   );
-};
-
-export default Navbar;
+}

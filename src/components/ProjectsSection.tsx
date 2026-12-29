@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useRef } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+import type { ProjectData } from "@/lib/portfolio";
 
 const defaultProjects = [
   {
@@ -32,19 +34,23 @@ const defaultProjects = [
   },
 ];
 
-const ProjectsSection = () => {
-  const { projects: contextProjects } = usePortfolio();
+export default function ProjectsSection({
+  projects: contextProjects,
+}: {
+  projects: ProjectData[];
+}) {
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  const projects = contextProjects.length > 0
-    ? contextProjects.map((p) => ({
-      title: p.title,
-      description: p.description,
-      tags: p.tech_stack?.map(t => t.technology) || p.technologies || [],
-      link: p.live_link || p.link || "#",
-      github_link: p.github_link || "#",
-    }))
-    : defaultProjects;
+  const projects =
+    contextProjects.length > 0
+      ? contextProjects.map((p) => ({
+          title: p.title,
+          description: p.description,
+          tags: p.tech_stack.map((t) => t.technology),
+          link: p.live_link || "#",
+          github_link: p.github_link || "#",
+        }))
+      : defaultProjects;
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -53,9 +59,9 @@ const ProjectsSection = () => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            const reveals = el.querySelectorAll('.ed-reveal');
+            const reveals = el.querySelectorAll(".ed-reveal");
             reveals.forEach((r, i) => {
-              setTimeout(() => r.classList.add('is-visible'), i * 100);
+              setTimeout(() => r.classList.add("is-visible"), i * 100);
             });
           }
         });
@@ -76,7 +82,11 @@ const ProjectsSection = () => {
 
         <div className="ed-work__list">
           {projects.map((project, i) => (
-            <div key={project.title} className="ed-work__item ed-reveal" data-delay={String(i * 0.08)}>
+            <div
+              key={project.title}
+              className="ed-work__item ed-reveal"
+              data-delay={String(i * 0.08)}
+            >
               <span className="ed-work__index">
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -86,7 +96,9 @@ const ProjectsSection = () => {
                 <p className="ed-work__desc">{project.description}</p>
                 <div className="ed-work__tags">
                   {project.tags.map((tag) => (
-                    <span key={tag} className="ed-work__tag">{tag}</span>
+                    <span key={tag} className="ed-work__tag">
+                      {tag}
+                    </span>
                   ))}
                 </div>
               </div>
@@ -120,6 +132,4 @@ const ProjectsSection = () => {
       </div>
     </section>
   );
-};
-
-export default ProjectsSection;
+}

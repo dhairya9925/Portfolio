@@ -1,11 +1,10 @@
-import { useEffect, useRef, useCallback } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+"use client";
 
-/* ─────────────────────────────────────────────
-   Default / fallback data
-   ───────────────────────────────────────────── */
+import { useEffect, useRef, useCallback, useMemo } from "react";
+import type { TechnologyData } from "@/lib/portfolio";
+
 interface SkillItem {
-  id?: number;
+  id?: number | string;
   name: string;
   featured?: boolean;
 }
@@ -59,17 +58,16 @@ const defaultSkillsData: SkillCategory[] = [
   },
 ];
 
-/* ─────────────────────────────────────────────
-   Component
-   ───────────────────────────────────────────── */
-const SkillsSection = () => {
-  const { technologies } = usePortfolio();
+export default function SkillsSection({
+  technologies,
+}: {
+  technologies: TechnologyData[];
+}) {
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Build skill categories from API data or use defaults
-  let groupedSkills: SkillCategory[];
+  const groupedSkills = useMemo<SkillCategory[]>(() => {
+    if (technologies.length === 0) return defaultSkillsData;
 
-  if (technologies.length > 0) {
     const groups = technologies.reduce((acc, tech) => {
       const cat = tech.category || "Other";
       if (!acc[cat]) acc[cat] = [];
@@ -77,18 +75,15 @@ const SkillsSection = () => {
       return acc;
     }, {} as Record<string, SkillItem[]>);
 
-    groupedSkills = Object.entries(groups)
+    return Object.entries(groups)
       .map(([category, skills]) => ({ category, skills }))
       .sort((a, b) => {
         if (a.category === "Other") return 1;
         if (b.category === "Other") return -1;
         return 0;
       });
-  } else {
-    groupedSkills = defaultSkillsData;
-  }
+  }, [technologies]);
 
-  // IntersectionObserver — staggered reveal
   const observerCallback = useCallback<IntersectionObserverCallback>((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -114,7 +109,6 @@ const SkillsSection = () => {
   return (
     <section id="skills" className="ed-skills">
       <div className="ed-skills__inner">
-        {/* Sticky Sidebar */}
         <aside className="ed-skills__sidebar">
           <p className="ed-skills__eyebrow">My Skills</p>
           <h2 className="ed-skills__heading">
@@ -122,12 +116,11 @@ const SkillsSection = () => {
             <em>work with</em>
           </h2>
           <p className="ed-skills__description">
-            A curated set of languages, frameworks, and tools I use
-            to design and ship modern digital products.
+            A curated set of languages, frameworks, and tools I use to design and
+            ship modern digital products.
           </p>
         </aside>
 
-        {/* Skill Categories */}
         <div className="ed-skills__list" ref={listRef}>
           {groupedSkills.map((group, i) => (
             <div
@@ -138,13 +131,14 @@ const SkillsSection = () => {
               <div className="ed-skills__category-header">
                 <h3 className="ed-skills__category-title">{group.category}</h3>
                 <span className="ed-skills__category-count">
-                  {String(group.skills.length).padStart(2, "0")} skill{group.skills.length !== 1 ? "s" : ""}
+                  {String(group.skills.length).padStart(2, "0")} skill
+                  {group.skills.length !== 1 ? "s" : ""}
                 </span>
               </div>
               <div className="ed-skills__tags">
                 {group.skills.map((skill) => (
                   <span
-                    key={skill.id || skill.name}
+                    key={skill.id ?? skill.name}
                     className={`ed-skills__tag${skill.featured ? " ed-skills__tag--primary" : ""}`}
                   >
                     {skill.name}
@@ -157,6 +151,4 @@ const SkillsSection = () => {
       </div>
     </section>
   );
-};
-
-export default SkillsSection;
+}
