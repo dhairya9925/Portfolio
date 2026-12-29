@@ -14,18 +14,60 @@ HEALTH_PATH="/api/health"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# Parse arguments: supports `-b <branch>` / `--branch <branch>` and optional `[env-file]`
+BRANCH=""
+ENV_FILE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -b|--branch)
+      if [ $# -lt 2 ] || [ -z "${2:-}" ]; then
+        echo "❌ Error: Option $1 requires a branch name."
+        echo "Usage: sh deploy.sh [-b <branch>] [env-file]"
+        exit 1
+      fi
+      BRANCH="$2"
+      shift 2
+      ;;
+    -h|--help)
+      echo "Usage: sh deploy.sh [-b <branch>] [env-file]"
+      exit 0
+      ;;
+    *)
+      if [ -z "$ENV_FILE" ]; then
+        ENV_FILE="$1"
+      else
+        echo "❌ Error: Unexpected argument '$1'."
+        echo "Usage: sh deploy.sh [-b <branch>] [env-file]"
+        exit 1
+      fi
+      shift
+      ;;
+  esac
+done
+
 echo "🚀 Starting zero-downtime deployment for Portfolio..."
 
 # Step 1: Pull latest code
 if [ "${SKIP_GIT_PULL:-false}" != "true" ]; then
-  echo "📥 Pulling latest code..."
-  git pull origin next-payload 2>/dev/null || git pull 2>/dev/null || true
+  if [ -z "$BRANCH" ]; then
+    BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "next-payload")"
+  fi
+  echo "📥 Pulling latest code from origin/${BRANCH}..."
+  git fetch origin "$BRANCH"
+  CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")"
+  if [ "$CURRENT_BRANCH" != "$BRANCH" ]; then
+    if git show-ref --verify --quiet "refs/heads/${BRANCH}"; then
+      git checkout "$BRANCH"
+    else
+      git checkout -b "$BRANCH" "origin/${BRANCH}"
+    fi
+  fi
+  git pull --ff-only origin "$BRANCH"
 else
   echo "⏭️ SKIP_GIT_PULL=true — skipping git pull."
 fi
 
-# Step 2: Select environment file (positional arg $1, .env.production, or .env)
-ENV_FILE="${1:-}"
+# Step 2: Select environment file (positional arg, .env.production, or .env)
 if [ -n "$ENV_FILE" ] && [ -f "$ENV_FILE" ]; then
   echo "📋 Using specified environment file: $ENV_FILE"
 elif [ -f .env.production ]; then
