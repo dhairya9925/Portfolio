@@ -5,3 +5,4 @@ Static Vercel notice page informing visitors that the portfolio has moved to **[
 - Zero build step or environment variables required on Vercel.
 - All paths rewrite to `index.html` via `vercel.json`.
 - Includes an 8-second auto-redirect with a pause/stay option.
+
