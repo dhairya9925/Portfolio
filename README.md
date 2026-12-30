@@ -1,39 +1,7 @@
-# Portfolio Project
+# Portfolio Moved — dhairyaramjiyani.dev
 
-This is a personal portfolio website built with modern web technologies.
+Static Vercel notice page informing visitors that the portfolio has moved to **[https://dhairyaramjiyani.dev](https://dhairyaramjiyani.dev)**.
 
-## Tech Stack
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## Getting Started
-
-To run this project locally:
-
-1. Clone the repository
-   ```sh
-   git clone <YOUR_GIT_URL>
-   ```
-
-2. Install dependencies
-   ```sh
-   npm install
-   ```
-
-3. Start the development server
-   ```sh
-   npm run dev
-   ```
-
-## Building for Production
-
-To create a production build:
-
-```sh
-npm run build
-```
-
+- Zero build step or environment variables required on Vercel.
+- All paths rewrite to `index.html` via `vercel.json`.
+- Includes an 8-second auto-redirect with a pause/stay option.

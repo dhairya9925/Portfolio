@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Moved — dhairyaramjiyani.dev</title>
+  <meta name="description" content="Dhairya Ramjiyani's portfolio has moved to dhairyaramjiyani.dev." />
+  <link rel="canonical" href="https://dhairyaramjiyani.dev/" />
+  <link rel="icon" href="/favicon.ico" />
+
+  <meta property="og:title" content="Portfolio Moved — dhairyaramjiyani.dev" />
+  <meta property="og:description" content="This site has moved to a new domain: dhairyaramjiyani.dev" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dhairyaramjiyani.dev/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Space+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --ed-bg: #0c0c0c;
+      --ed-surface: #141414;
+      --ed-border: #1e1e1e;
+      --ed-border-hover: #333333;
+      --ed-text-primary: #e8e0d4;
+      --ed-text-body: #8f8a80;
+      --ed-text-muted: #5c5850;
+      --ed-font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --ed-font-mono: 'DM Mono', 'Courier New', Courier, monospace;
+      --ed-font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --ed-ease: cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(232, 224, 212, 0.055), transparent 70%),
+        var(--ed-bg);
+      color: var(--ed-text-primary);
+      font-family: var(--ed-font-sans);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(232, 224, 212, 0.2);
+      color: var(--ed-text-primary);
+    }
+
+    .frame {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--ed-surface);
+      border: 1px solid var(--ed-border);
+      padding: clamp(2.25rem, 6vw, 4rem);
+      animation: rise 0.85s var(--ed-ease) both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232, 224, 212, 0.3), transparent);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--ed-font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ed-text-body);
+      margin-bottom: 1.75rem;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ed-text-primary);
+      box-shadow: 0 0 0 0 rgba(232, 224, 212, 0.5);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    h1 {
+      font-family: var(--ed-font-serif);
+      font-weight: 400;
+      font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--ed-text-primary);
+    }
+
+    .description {
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--ed-text-body);
+      margin-bottom: 2rem;
+      max-width: 48ch;
+    }
+
+    .domain-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 1.1rem;
+      background: var(--ed-bg);
+      border: 1px solid var(--ed-border);
+      margin-bottom: 1.75rem;
+    }
+
+    .domain-label {
+      font-family: var(--ed-font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ed-text-muted);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .domain-link {
+      font-family: var(--ed-font-mono);
+      font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+      color: var(--ed-text-primary);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .domain-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1.5rem;
+      background: var(--ed-text-primary);
+      color: var(--ed-bg);
+      font-family: var(--ed-font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--ed-text-primary);
+      transition: transform 0.3s var(--ed-ease), opacity 0.3s var(--ed-ease);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ed-text-body);
+      border: 1px solid var(--ed-border-hover);
+      padding: 0.85rem 1.25rem;
+      font-family: var(--ed-font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--ed-text-primary);
+      border-color: var(--ed-text-primary);
+    }
+
+    .redirect-meta {
+      font-family: var(--ed-font-mono);
+      font-size: 0.74rem;
+      color: var(--ed-text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 1px;
+      background: var(--ed-border);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--ed-text-primary);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 1s linear;
+    }
+
+    footer {
+      border-top: 1px solid var(--ed-border);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      font-family: var(--ed-font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--ed-text-muted);
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(232, 224, 212, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(232, 224, 212, 0);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-primary,
+      .btn-ghost {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="frame">
+    <section class="card" aria-labelledby="moved-heading">
+      <p class="eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        Domain Update
+      </p>
+
+      <h1 id="moved-heading">
+        This site has <em>moved.</em>
+      </h1>
+
+      <p class="description">
+        Dhairya&rsquo;s portfolio now lives at a new home. Please update your bookmarks
+        and continue browsing at the new domain below.
+      </p>
+
+      <div class="domain-box">
+        <div>
+          <span class="domain-label">New Domain</span>
+          <a class="domain-link" href="https://dhairyaramjiyani.dev">
+            https://dhairyaramjiyani.dev
+          </a>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn-primary" href="https://dhairyaramjiyani.dev" id="visit-btn">
+          Visit dhairyaramjiyani.dev <span aria-hidden="true">→</span>
+        </a>
+        <button class="btn-ghost" type="button" id="cancel-btn">
+          Stay on notice
+        </button>
+      </div>
+
+      <p class="redirect-meta" id="redirect-status">
+        Redirecting automatically in <span id="countdown">8</span>s…
+      </p>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <noscript>
+        <p class="redirect-meta" style="margin-top: 0.75rem;">
+          JavaScript is disabled — click the link above to visit dhairyaramjiyani.dev.
+        </p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer>
+    Dhairya Ramjiyani &mdash; dhairyaramjiyani.dev
+  </footer>
+
+  <script>
+    (function () {
+      var target = "https://dhairyaramjiyani.dev";
+      var total = 8;
+      var remaining = total;
+      var cancelled = false;
+
+      var countdownEl = document.getElementById("countdown");
+      var statusEl = document.getElementById("redirect-status");
+      var progressEl = document.getElementById("progress-bar");
+      var cancelBtn = document.getElementById("cancel-btn");
+
+      function updateProgress() {
+        var elapsed = total - remaining;
+        progressEl.style.transform = "scaleX(" + (elapsed / total) + ")";
+      }
+
+      var timer = setInterval(function () {
+        if (cancelled) return;
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          countdownEl.textContent = "0";
+          progressEl.style.transform = "scaleX(1)";
+          statusEl.textContent = "Redirecting to dhairyaramjiyani.dev…";
+          window.location.replace(target);
+          return;
+        }
+        countdownEl.textContent = String(remaining);
+        updateProgress();
+      }, 1000);
+
+      cancelBtn.addEventListener("click", function () {
+        cancelled = true;
+        clearInterval(timer);
+        statusEl.textContent = "Auto-redirect paused. Use the button above whenever you're ready.";
+        cancelBtn.style.display = "none";
+      });
+    })();
+  </script>
+</body>
+
+</html>

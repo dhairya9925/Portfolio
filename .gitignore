@@ -1,14 +1,5 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Dependencies
+# Dependencies & build artifacts
 node_modules
-
-# Next.js build outputs
 .next
 out
 build
@@ -18,20 +9,13 @@ next-env.d.ts
 # Environment files (NEVER commit secrets)
 .env
 .env.*
-!.env.example
 *.local
 
-# Persistent SQLite DB & uploaded media
-data/*
-!data/.gitkeep
-media/*
-!media/.gitkeep
+# Persistent local data & media
+data/
+media/
 
-# Coverage & misc
-coverage
+# Misc
 .DS_Store
 Thumbs.db
-.vscode/*
-!.vscode/extensions.json
-.idea
-*.sw?
+*.log
